@@ -1,0 +1,93 @@
+@TrainingRoomsApi_HostAddress = http://localhost:5154
+
+### Pobranie wszystkich sal
+GET {{TrainingRoomsApi_HostAddress}}/api/rooms
+Accept: application/json
+
+### Pobranie sali po identyfikatorze (parametr z trasy)
+GET {{TrainingRoomsApi_HostAddress}}/api/rooms/1
+Accept: application/json
+
+### Pobranie sal z budynku (buildingCode z trasy)
+GET {{TrainingRoomsApi_HostAddress}}/api/rooms/building/A
+Accept: application/json
+
+### Filtrowanie sal parametrami zapytania (query string)
+GET {{TrainingRoomsApi_HostAddress}}/api/rooms?minCapacity=20&hasProjector=true&activeOnly=true
+Accept: application/json
+
+### Dodanie nowej sali (body JSON) — odpowiedź 201 Created
+POST {{TrainingRoomsApi_HostAddress}}/api/rooms
+Content-Type: application/json
+
+{
+  "name": "Lab 204",
+  "buildingCode": "B",
+  "floor": 2,
+  "capacity": 24,
+  "hasProjector": true,
+  "isActive": true
+}
+
+### Pełna aktualizacja sali (body JSON) — odpowiedź 200 OK
+PUT {{TrainingRoomsApi_HostAddress}}/api/rooms/1
+Content-Type: application/json
+
+{
+  "name": "Sala A1 (poszerzona)",
+  "buildingCode": "A",
+  "floor": 1,
+  "capacity": 36,
+  "hasProjector": true,
+  "isActive": true
+}
+
+### Usunięcie sali (204 No Content; 409 Conflict, jeśli są przyszłe rezerwacje)
+DELETE {{TrainingRoomsApi_HostAddress}}/api/rooms/1
+
+### Pobranie wszystkich rezerwacji
+GET {{TrainingRoomsApi_HostAddress}}/api/reservations
+Accept: application/json
+
+### Pobranie rezerwacji po identyfikatorze (parametr z trasy)
+GET {{TrainingRoomsApi_HostAddress}}/api/reservations/1
+Accept: application/json
+
+### Filtrowanie rezerwacji parametrami zapytania
+GET {{TrainingRoomsApi_HostAddress}}/api/reservations?date=2026-12-28&status=confirmed&roomId=1
+Accept: application/json
+
+### Dodanie poprawnej rezerwacji (body JSON) — odpowiedź 201 Created
+POST {{TrainingRoomsApi_HostAddress}}/api/reservations
+Content-Type: application/json
+
+{
+  "roomId": 2,
+  "organizerName": "Anna Kowalska",
+  "topic": "Warsztaty z HTTP i REST",
+  "date": "2026-05-10",
+  "startTime": "10:00:00",
+  "endTime": "12:30:00",
+  "status": "confirmed"
+}
+
+### Rezerwacja kolidująca (ta sama sala, ten sam dzień, nakładające się godziny) — 409 Conflict
+POST {{TrainingRoomsApi_HostAddress}}/api/reservations
+Content-Type: application/json
+
+{
+  "roomId": 1,
+  "organizerName": "Jan Kowalczyk",
+  "topic": "Kolizja testowa",
+  "date": "2026-12-28",
+  "startTime": "11:00:00",
+  "endTime": "13:00:00",
+  "status": "planned"
+}
+
+### Usunięcie rezerwacji — 204 No Content
+DELETE {{TrainingRoomsApi_HostAddress}}/api/reservations/1
+
+### Nieistniejący zasób — 404 Not Found
+GET {{TrainingRoomsApi_HostAddress}}/api/rooms/999
+Accept: application/json
